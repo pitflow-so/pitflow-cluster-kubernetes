@@ -23,9 +23,9 @@ variable "eks_node_group_name" {
 }
 
 variable "ecr_repository_name" {
-  description = "Nome do repositório ECR"
+  description = "Nome do repositório ECR compartilhado pelos microserviços"
   type        = string
-  default     = "pitflow-os-backend"
+  default     = "pitflow-services"
 }
 
 variable "secret_name" {
