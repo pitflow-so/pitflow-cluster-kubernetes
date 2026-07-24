@@ -30,7 +30,10 @@ Este repositório provisiona a infraestrutura AWS necessária para o projeto Pit
 
 - `aws_eks_cluster.pitflow_cluster`: cluster EKS chamado `pitflow-eks`.
 - `aws_eks_node_group.pitflow_nodes`: grupo de nós EKS com instâncias `t3.medium` em modo SPOT.
-- `aws_ecr_repository.backend`: repositório ECR chamado `pitflow-os-backend`.
+- `aws_ecr_repository.shared`: repositório ECR compartilhado chamado
+  `pitflow-services`.
+- `aws_ecr_lifecycle_policy.shared`: mantém as dez imagens mais recentes de
+  cada prefixo conhecido e remove imagens sem tag após um dia.
 - `helm_release.cluster_autoscaler`: Cluster Autoscaler instalado via Helm no namespace `kube-system`.
 - `helm_release.aws_load_balancer_controller`: controller que reconcilia os recursos Ingress de classe `alb`.
 - `kubernetes_ingress_v1.pitflow_edge`: entrada base que cria o ALB antes dos serviços de negócio.
@@ -49,7 +52,8 @@ flowchart LR
   Terraform -->|write| S3[Terraform State S3]
   Terraform -->|update| Secret[AWS Secrets Manager]
   EKS --> Kubernetes[Kubernetes API]
-  ECR -->|store backend image| BackendImage[Backend Docker Image]
+  ECR -->|backend-SHA| BackendImage[Backend Docker Image]
+  ECR -->|registry-SHA| RegistryImage[Registry Docker Image]
   subgraph AWS
     EKS
     ECR
