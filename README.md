@@ -37,6 +37,7 @@ Este repositório provisiona a infraestrutura AWS necessária para o projeto Pit
 - `helm_release.cluster_autoscaler`: Cluster Autoscaler instalado via Helm no namespace `kube-system`.
 - `helm_release.aws_load_balancer_controller`: controller que reconcilia os recursos Ingress de classe `alb`.
 - `kubernetes_ingress_v1.pitflow_edge`: entrada base que cria o ALB antes dos serviços de negócio.
+- `kubernetes_namespace_v1.pitflow`: namespace compartilhado pelos serviços de negócio.
 - `aws_apigatewayv2_api.pitflow`: API Gateway, rotas, integrações e permissões para invocação das Lambdas.
 
 
@@ -144,3 +145,4 @@ repositório usa o mesmo root e o mesmo estado.
 - O AWS Load Balancer Controller usa as credenciais disponíveis aos nodes por meio da `LabRole`; a role precisa permitir as operações EC2 e ELB exigidas pelo controller.
 - Todos os valores de configuração continuam centralizados no secret `pitflow/bootstrap`.
 - O ECR é singular; os serviços devem usar tags com prefixo do serviço e SHA do commit.
+- As convenções de namespace, nomes, labels, imagens e Ingress estão documentadas em [docs/KUBERNETES_CONVENTIONS.md](docs/KUBERNETES_CONVENTIONS.md).
