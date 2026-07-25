@@ -31,7 +31,14 @@ resource "helm_release" "aws_load_balancer_controller" {
 resource "kubernetes_ingress_v1" "pitflow_edge" {
   metadata {
     name      = "pitflow-edge"
-    namespace = "default"
+    namespace = kubernetes_namespace_v1.pitflow.metadata[0].name
+
+    labels = {
+      "app.kubernetes.io/name"       = "pitflow-edge"
+      "app.kubernetes.io/component"  = "edge"
+      "app.kubernetes.io/part-of"    = "pitflow"
+      "app.kubernetes.io/managed-by" = "terraform"
+    }
 
     annotations = {
       "alb.ingress.kubernetes.io/actions.platform-default" = jsonencode({
@@ -77,5 +84,8 @@ resource "kubernetes_ingress_v1" "pitflow_edge" {
     }
   }
 
-  depends_on = [helm_release.aws_load_balancer_controller]
+  depends_on = [
+    helm_release.aws_load_balancer_controller,
+    kubernetes_namespace_v1.pitflow
+  ]
 }
