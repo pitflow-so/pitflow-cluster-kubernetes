@@ -40,6 +40,19 @@ resource "aws_ecr_lifecycle_policy" "shared" {
         }
       },
       {
+        rulePriority = 3
+        description  = "Keep the 10 most recent inventory images"
+        selection = {
+          tagStatus     = "tagged"
+          tagPrefixList = ["inventory-"]
+          countType     = "imageCountMoreThan"
+          countNumber   = 10
+        }
+        action = {
+          type = "expire"
+        }
+      },
+      {
         rulePriority = 100
         description  = "Remove untagged images after one day"
         selection = {

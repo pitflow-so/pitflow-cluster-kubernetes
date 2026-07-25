@@ -116,7 +116,7 @@ jobs:
           LB_HOSTNAME=""
           for attempt in $(seq 1 60); do
             LB_HOSTNAME="$(kubectl get ingress pitflow-edge \
-              --namespace default \
+              --namespace pitflow \
               --output jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null || true)"
 
             if [ -n "$LB_HOSTNAME" ]; then
@@ -129,7 +129,7 @@ jobs:
 
           if [ -z "$LB_HOSTNAME" ]; then
             echo "The shared ALB hostname was not published within 10 minutes." >&2
-            kubectl describe ingress pitflow-edge --namespace default || true
+            kubectl describe ingress pitflow-edge --namespace pitflow || true
             exit 1
           fi
 
