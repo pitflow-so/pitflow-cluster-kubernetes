@@ -6,7 +6,7 @@ metadata:
 spec:
   global:
     clusterName: "pitflow-eks"
-    site: "us5.datadoghq.com"
+    site: "datadoghq.com"
     credentials:
       apiSecret:
         secretName: "datadog-secret"
