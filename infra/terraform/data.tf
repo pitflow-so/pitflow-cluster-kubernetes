@@ -1,5 +1,13 @@
-data "aws_iam_role" "lab_role" {
-  name = "LabRole"
+data "aws_iam_role" "eks_cluster_role" {
+  name = var.eks_cluster_role_name
+}
+
+data "aws_iam_role" "eks_node_role" {
+  name = var.eks_node_role_name
+}
+
+data "aws_iam_role" "eks_deployer_role" {
+  name = var.eks_deployer_role_name
 }
 
 data "aws_vpc" "default" {

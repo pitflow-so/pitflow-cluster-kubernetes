@@ -12,6 +12,8 @@ resource "helm_release" "aws_load_balancer_controller" {
       clusterName = aws_eks_cluster.pitflow_cluster.name
       region      = var.aws_region
       vpcId       = data.aws_vpc.default.id
+      hostNetwork = true
+      dnsPolicy   = "ClusterFirstWithHostNet"
       serviceAccount = {
         create = true
         name   = "aws-load-balancer-controller"

@@ -13,11 +13,9 @@ resource "helm_release" "cluster_autoscaler" {
       autoDiscovery = {
         clusterName = aws_eks_cluster.pitflow_cluster.name
       }
-      awsRegion = var.aws_region
-      image = {
-        repository = "registry.k8s.io/autoscaling/cluster-autoscaler"
-        tag        = "v1.36.1"
-      }
+      awsRegion   = var.aws_region
+      dnsPolicy   = "ClusterFirstWithHostNet"
+      hostNetwork = true
       rbac = {
         create = true
       }
