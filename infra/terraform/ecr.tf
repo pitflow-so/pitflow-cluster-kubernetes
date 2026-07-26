@@ -70,7 +70,7 @@ resource "aws_ecr_lifecycle_policy" "shared" {
 }
 
 output "ecr_repository_url" {
-  description = "URL do repositório ECR compartilhado"
+  description = "URL of shared ECR repository"
   value       = aws_ecr_repository.shared.repository_url
 }
 

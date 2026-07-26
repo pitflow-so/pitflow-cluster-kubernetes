@@ -45,9 +45,9 @@ resource "kubernetes_ingress_v1" "pitflow_edge" {
         type = "fixed-response"
         fixedResponseConfig = {
           contentType = "application/json"
-          statusCode  = "503"
+          statusCode  = "404"
           messageBody = jsonencode({
-            message = "PitFlow services are not deployed yet"
+            message = "Route not found"
           })
         }
       })
