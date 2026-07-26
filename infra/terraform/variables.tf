@@ -16,6 +16,12 @@ variable "eks_cluster_name" {
   default     = "pitflow-eks"
 }
 
+variable "eks_kubernetes_version" {
+  description = "Versao minor do Kubernetes usada pelo control plane e node group do EKS."
+  type        = string
+  default     = "1.36"
+}
+
 variable "eks_node_group_name" {
   description = "Nome do grupo de nós EKS"
   type        = string
