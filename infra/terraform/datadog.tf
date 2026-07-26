@@ -3,6 +3,8 @@ resource "kubernetes_namespace" "datadog" {
   metadata {
     name = "datadog"
   }
+
+  depends_on = [null_resource.wait_for_eks]
 }
 
 # 2. Criação do Secret com a API Key

@@ -1,7 +1,11 @@
 resource "aws_eks_cluster" "pitflow_cluster" {
   name     = var.eks_cluster_name
-  role_arn = data.aws_iam_role.lab_role.arn
+  role_arn = data.aws_iam_role.eks_cluster_role.arn
   version  = var.eks_kubernetes_version
+
+  access_config {
+    authentication_mode = "API_AND_CONFIG_MAP"
+  }
 
   vpc_config {
     subnet_ids = data.aws_subnets.default.ids
@@ -12,8 +16,9 @@ resource "aws_eks_cluster" "pitflow_cluster" {
 resource "aws_eks_node_group" "pitflow_nodes" {
   cluster_name    = aws_eks_cluster.pitflow_cluster.name
   node_group_name = var.eks_node_group_name
-  node_role_arn   = data.aws_iam_role.lab_role.arn
+  node_role_arn   = data.aws_iam_role.eks_node_role.arn
   version         = var.eks_kubernetes_version
+  ami_type        = var.eks_node_ami_type
 
   subnet_ids = data.aws_subnets.default.ids
 
@@ -29,7 +34,43 @@ resource "aws_eks_node_group" "pitflow_nodes" {
   }
 
   instance_types = ["t3.medium"]
-  capacity_type  = "SPOT"
+  capacity_type  = "ON_DEMAND"
+
+  lifecycle {
+    ignore_changes = [scaling_config[0].desired_size]
+  }
+}
+
+resource "aws_eks_access_entry" "cluster_admin" {
+  cluster_name  = aws_eks_cluster.pitflow_cluster.name
+  principal_arn = var.eks_admin_principal_arn
+  type          = "STANDARD"
+}
+
+resource "aws_eks_access_policy_association" "cluster_admin" {
+  cluster_name  = aws_eks_cluster.pitflow_cluster.name
+  principal_arn = aws_eks_access_entry.cluster_admin.principal_arn
+  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+
+  access_scope {
+    type = "cluster"
+  }
+}
+
+resource "aws_eks_access_entry" "deployer" {
+  cluster_name  = aws_eks_cluster.pitflow_cluster.name
+  principal_arn = data.aws_iam_role.eks_deployer_role.arn
+  type          = "STANDARD"
+}
+
+resource "aws_eks_access_policy_association" "deployer" {
+  cluster_name  = aws_eks_cluster.pitflow_cluster.name
+  principal_arn = aws_eks_access_entry.deployer.principal_arn
+  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+
+  access_scope {
+    type = "cluster"
+  }
 }
 
 output "eks_cluster_name" {

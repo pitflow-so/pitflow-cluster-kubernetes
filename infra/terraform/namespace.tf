@@ -9,5 +9,5 @@ resource "kubernetes_namespace_v1" "pitflow" {
     }
   }
 
-  depends_on = [aws_eks_node_group.pitflow_nodes]
+  depends_on = [null_resource.wait_for_eks]
 }
