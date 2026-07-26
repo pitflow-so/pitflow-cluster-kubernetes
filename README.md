@@ -118,10 +118,12 @@ O workflow `.github/workflows/main.yaml` cria toda a plataforma:
 - concede ao API Gateway permissão para invocar as Lambdas;
 - publica `ECR_URL`, `EKS_CLUSTER_NAME`, `LB_URL` e `API_PUBLIC_URL` em `pitflow/bootstrap`.
 
-No primeiro provisionamento, o Terraform cria o API Gateway com uma URL de
-origem provisória válida. Depois que o controller publica o DNS do ALB, o
-workflow grava `LB_URL` no Secrets Manager e executa uma segunda reconciliação
-no mesmo estado Terraform para atualizar a integração HTTP.
+No primeiro provisionamento, o Terraform cria o API Gateway e as rotas das
+Lambdas, mas não cria a integração HTTP nem as rotas `ANY` enquanto `LB_URL`
+estiver ausente. Depois que o controller publica o DNS do ALB, o workflow grava
+`LB_URL` no Secrets Manager e executa uma segunda reconciliação no mesmo estado
+Terraform para criar a integração HTTP e as rotas do EKS. Nenhum endpoint
+fictício recebe tráfego durante o bootstrap.
 
 ## Ordem de provisionamento
 

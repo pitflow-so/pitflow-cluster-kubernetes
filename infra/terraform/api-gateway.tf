@@ -34,6 +34,8 @@ resource "aws_apigatewayv2_route" "budget_post" {
 }
 
 resource "aws_apigatewayv2_integration" "eks_backend" {
+  count = local.has_load_balancer_url ? 1 : 0
+
   api_id             = aws_apigatewayv2_api.pitflow.id
   integration_type   = "HTTP_PROXY"
   integration_uri    = local.load_balancer_url
@@ -45,15 +47,19 @@ resource "aws_apigatewayv2_integration" "eks_backend" {
 }
 
 resource "aws_apigatewayv2_route" "eks_proxy" {
+  count = local.has_load_balancer_url ? 1 : 0
+
   api_id    = aws_apigatewayv2_api.pitflow.id
   route_key = "ANY /{proxy+}"
-  target    = "integrations/${aws_apigatewayv2_integration.eks_backend.id}"
+  target    = "integrations/${aws_apigatewayv2_integration.eks_backend[0].id}"
 }
 
 resource "aws_apigatewayv2_route" "root" {
+  count = local.has_load_balancer_url ? 1 : 0
+
   api_id    = aws_apigatewayv2_api.pitflow.id
   route_key = "ANY /"
-  target    = "integrations/${aws_apigatewayv2_integration.eks_backend.id}"
+  target    = "integrations/${aws_apigatewayv2_integration.eks_backend[0].id}"
 }
 
 resource "aws_apigatewayv2_stage" "default" {
