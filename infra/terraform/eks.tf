@@ -12,6 +12,27 @@ resource "aws_eks_cluster" "pitflow_cluster" {
   }
 }
 
+resource "aws_launch_template" "pitflow_nodes" {
+  name_prefix = "${var.eks_node_group_name}-"
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 2
+  }
+
+  tag_specifications {
+    resource_type = "instance"
+
+    tags = {
+      Name = "${var.project_name}-eks-node"
+    }
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
 
 resource "aws_eks_node_group" "pitflow_nodes" {
   cluster_name    = aws_eks_cluster.pitflow_cluster.name
@@ -21,6 +42,11 @@ resource "aws_eks_node_group" "pitflow_nodes" {
   ami_type        = var.eks_node_ami_type
 
   subnet_ids = data.aws_subnets.default.ids
+
+  launch_template {
+    id      = aws_launch_template.pitflow_nodes.id
+    version = aws_launch_template.pitflow_nodes.latest_version
+  }
 
   scaling_config {
     desired_size = 1
